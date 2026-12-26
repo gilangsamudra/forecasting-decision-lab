@@ -1,0 +1,233 @@
+{
+  "metadata": {
+    "dataset": "Online Retail II",
+    "doi": "10.24432/C5CG6D",
+    "source": "https://archive.ics.uci.edu/static/public/502/online+retail+ii.zip",
+    "licence": "UCI Machine Learning Repository; check source licence before redistribution.",
+    "grid_start": "2010-01-04",
+    "grid_end": "2011-12-04",
+    "horizon": 4,
+    "n_origins": 12,
+    "origins": [
+      "2011-08-15",
+      "2011-08-22",
+      "2011-08-29",
+      "2011-09-05",
+      "2011-09-12",
+      "2011-09-19",
+      "2011-09-26",
+      "2011-10-03",
+      "2011-10-10",
+      "2011-10-17",
+      "2011-10-24",
+      "2011-10-31"
+    ],
+    "n_skus": 20,
+    "n_rows": 960,
+    "ets_failures": 0,
+    "underage_rate": 0.4,
+    "overage_rate": 0.15,
+    "models": [
+      "naive",
+      "ets",
+      "lgb"
+    ]
+  },
+  "overall": {
+    "naive": {
+      "wape": 1.1487608637363391,
+      "mape_pos": 4.3423922577201335,
+      "bias": 358.82395833333334,
+      "coverage": 0.728125,
+      "cost": 108086.976,
+      "cost_index": 100.0
+    },
+    "ets": {
+      "wape": 0.5362911378581755,
+      "mape_pos": 1.5392580678118528,
+      "bias": -52.43892740095807,
+      "coverage": 0.9145833333333333,
+      "cost": 84816.89390975484,
+      "cost_index": 78.47096574313898
+    },
+    "lgb": {
+      "wape": 0.532865227234719,
+      "mape_pos": 0.9646950001404907,
+      "bias": -137.19085999005486,
+      "coverage": 0.5979166666666667,
+      "cost": 91809.23659127654,
+      "cost_index": 84.94014726739746
+    }
+  },
+  "per_horizon": {
+    "1": {
+      "naive": {
+        "wape": 1.2039760788750606,
+        "mape_pos": 4.41286864766632,
+        "bias": 351.7125,
+        "coverage": 0.75,
+        "cost": 26441.249499999998,
+        "cost_index": 100.0
+      },
+      "ets": {
+        "wape": 0.5413562737040566,
+        "mape_pos": 1.5499343764669202,
+        "bias": -25.68260418756797,
+        "coverage": 0.925,
+        "cost": 18012.772192944256,
+        "cost_index": 68.12375562260874
+      },
+      "lgb": {
+        "wape": 0.5242727979153621,
+        "mape_pos": 0.848112445713467,
+        "bias": -120.17660898567436,
+        "coverage": 0.625,
+        "cost": 19492.585746297977,
+        "cost_index": 73.72036539460049
+      }
+    },
+    "2": {
+      "naive": {
+        "wape": 1.190119114498099,
+        "mape_pos": 4.439545206412657,
+        "bias": 370.2583333333333,
+        "coverage": 0.7333333333333333,
+        "cost": 26969.718999999997,
+        "cost_index": 100.0
+      },
+      "ets": {
+        "wape": 0.5442118483039299,
+        "mape_pos": 1.560838323939492,
+        "bias": -47.566221229790195,
+        "coverage": 0.9041666666666667,
+        "cost": 20672.941308018948,
+        "cost_index": 76.6524163934335
+      },
+      "lgb": {
+        "wape": 0.5347929355595964,
+        "mape_pos": 0.9614298968389912,
+        "bias": -129.33371902650828,
+        "coverage": 0.6291666666666667,
+        "cost": 22203.65661063454,
+        "cost_index": 82.32809771074939
+      }
+    },
+    "3": {
+      "naive": {
+        "wape": 1.052345128192958,
+        "mape_pos": 4.160217444656508,
+        "bias": 328.19166666666666,
+        "coverage": 0.7291666666666666,
+        "cost": 26068.230499999998,
+        "cost_index": 100.0
+      },
+      "ets": {
+        "wape": 0.5292210327747082,
+        "mape_pos": 1.5168180996126512,
+        "bias": -62.41242929013008,
+        "coverage": 0.9125,
+        "cost": 22336.201790634783,
+        "cost_index": 85.68361320356894
+      },
+      "lgb": {
+        "wape": 0.5263994707623347,
+        "mape_pos": 0.9698317789358137,
+        "bias": -145.93148766475625,
+        "coverage": 0.5666666666666667,
+        "cost": 24229.088266174993,
+        "cost_index": 92.94489039513056
+      }
+    },
+    "4": {
+      "naive": {
+        "wape": 1.15353904243137,
+        "mape_pos": 4.357267061070033,
+        "bias": 385.1333333333333,
+        "coverage": 0.7,
+        "cost": 28607.777,
+        "cost_index": 100.0
+      },
+      "ets": {
+        "wape": 0.5310721081201331,
+        "mape_pos": 1.5294913605211298,
+        "bias": -74.09445489634408,
+        "coverage": 0.9166666666666666,
+        "cost": 23794.97861815685,
+        "cost_index": 83.17660829835485
+      },
+      "lgb": {
+        "wape": 0.545172503902282,
+        "mape_pos": 1.078861100781976,
+        "bias": -153.32162428328053,
+        "coverage": 0.5708333333333333,
+        "cost": 25883.905968169027,
+        "cost_index": 90.47856451121325
+      }
+    }
+  },
+  "cost_sensitivity": [
+    {
+      "overage_rate": 0.05,
+      "underage_rate": 0.4,
+      "model": "naive",
+      "cost": 62374.96800000001,
+      "cost_index_vs_naive": 100.0
+    },
+    {
+      "overage_rate": 0.05,
+      "underage_rate": 0.4,
+      "model": "ets",
+      "cost": 76884.82963633677,
+      "cost_index_vs_naive": 123.2623151587617
+    },
+    {
+      "overage_rate": 0.05,
+      "underage_rate": 0.4,
+      "model": "lgb",
+      "cost": 86265.81599140304,
+      "cost_index_vs_naive": 138.3019803575739
+    },
+    {
+      "overage_rate": 0.15,
+      "underage_rate": 0.4,
+      "model": "naive",
+      "cost": 108086.976,
+      "cost_index_vs_naive": 100.0
+    },
+    {
+      "overage_rate": 0.15,
+      "underage_rate": 0.4,
+      "model": "ets",
+      "cost": 84816.89390975484,
+      "cost_index_vs_naive": 78.47096574313898
+    },
+    {
+      "overage_rate": 0.15,
+      "underage_rate": 0.4,
+      "model": "lgb",
+      "cost": 91809.23659127654,
+      "cost_index_vs_naive": 84.94014726739746
+    },
+    {
+      "overage_rate": 0.3,
+      "underage_rate": 0.4,
+      "model": "naive",
+      "cost": 176654.988,
+      "cost_index_vs_naive": 100.0
+    },
+    {
+      "overage_rate": 0.3,
+      "underage_rate": 0.4,
+      "model": "ets",
+      "cost": 96714.99031988192,
+      "cost_index_vs_naive": 54.747953292936124
+    },
+    {
+      "overage_rate": 0.3,
+      "underage_rate": 0.4,
+      "model": "lgb",
+      "cost": 100124.36749108677,
+      "cost_index_vs_naive": 56.677917009106345
+    }
+  ]
+}

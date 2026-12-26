@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Environment
+.venv/
+venv/
+env/
+
+# Data (raw + processed caches are not committed)
+data/raw/
+data/processed/
+
+# Logs, caches, temp
+*.log
+_verify.log
+_build_report.md
+_claude_err.txt
+_claude_result.txt
+_BRIEF.md
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db

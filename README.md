@@ -1,6 +1,6 @@
 # Forecasting Decision Lab
 
-*By [Gilang Samudra Kuswana](https://gilangsamudra.github.io/) — data scientist and data/AI architect.*
+*By [Gilang Samudra Kuswana](https://portfolio.gilangsamudra.workers.dev/) — data scientist and data/AI architect.*
 
 **Which products need stock next week — and does a better forecast actually lower
 overstock / stockout cost?**
@@ -106,7 +106,7 @@ engineering, backtesting discipline, and clear decision communication.
 
 ## Author
 
-Built by [Gilang Samudra Kuswana](https://gilangsamudra.github.io/). More case studies: https://gilangsamudra.github.io/.
+Built by [Gilang Samudra Kuswana](https://portfolio.gilangsamudra.workers.dev/). More case studies: https://portfolio.gilangsamudra.workers.dev/.
 
 ## Links
 

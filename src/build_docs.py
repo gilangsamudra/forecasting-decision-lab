@@ -59,6 +59,8 @@ def write_readme(payload: dict, figures: dict[str, str]) -> None:
 
     text = f"""# Forecasting Decision Lab
 
+*By [Gilang Samudra Kuswana](https://gilangsamudra.github.io/) — data scientist and data/AI architect.*
+
 **Which products need stock next week — and does a better forecast actually lower
 overstock / stockout cost?**
 
@@ -105,9 +107,10 @@ Two sheets of transactions for a UK-based online gift-ware retailer,
 Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-git clone <this-repo>        # then cd into it
-uv sync --python 3.11        # create .venv + install pinned deps
-.venv/Scripts/python.exe -m src.run_all   # download, prepare, backtest, figures, docs, tests
+git clone https://github.com/gilangsamudra/forecasting-decision-lab.git
+cd forecasting-decision-lab
+uv sync --python 3.11          # create .venv + install locked deps
+uv run python -m src.run_all  # download, prepare, backtest, figures, docs, tests
 ```
 
 One command regenerates `results/` (metrics, predictions, figures) and `docs/`.
@@ -156,10 +159,14 @@ fresh clone with a single command, with honest reporting — including where the
 fancier models lose. It demonstrates data cleaning, time-series feature
 engineering, backtesting discipline, and clear decision communication.
 
+## Author
+
+Built by [Gilang Samudra Kuswana](https://gilangsamudra.github.io/). More case studies: https://gilangsamudra.github.io/.
+
 ## Links
 
 * [Decision memo](results/DECISION_MEMO.md) · [Data notes](results/DATA_NOTES.md)
-* [Interactive-style lab page](docs/index.html) · [Walkthrough script](docs/walkthrough.md)
+* [Live lab page](https://gilangsamudra.github.io/forecasting-decision-lab/) · [Walkthrough script](docs/walkthrough.md) · [2-minute video](https://gilangsamudra.github.io/forecasting-decision-lab/demo.mp4)
 """
     (config.REPO_ROOT / "README.md").write_text(text, encoding="utf-8")
     print("[docs] wrote README.md")
@@ -204,8 +211,7 @@ From the raw transactions we:
 4. drop **non-product stock codes** (postage, bank charges, manual adjustments, etc.)
    by keeping only genuine product codes matching `^\\d{{5}}[A-Za-z]?$`.
 
-The exact row counts for each exclusion are printed by `src/prepare_data.py`
-and logged in `_verify.log`.
+The exact row counts for each exclusion are printed by `src/prepare_data.py`.
 
 ## Aggregation & selection
 
@@ -294,8 +300,9 @@ def write_decision_memo(payload: dict) -> None:
         f"- {LABELS[runner]} has the lowest WAPE ({overall[runner]['wape']:.1%}) overall and",
         f"  at most horizons, but WAPE treats all units equally, whereas the cost model",
         "  weighs each SKU by its price — which is the decision-relevant objective.",
-        f"- {LABELS['naive']} is free and robust; it should stay as the fallback when",
-        "  history is thin or a fitted model fails.",
+        f"- {LABELS['naive']} is a transparent fallback when history is short or a fitted",
+        f"  model fails, but here it over-orders badly (WAPE {overall['naive']['wape']:.1%},",
+        f"  bias {overall['naive']['bias']:+.1f} units per SKU-week).",
         f"- The sensitivity table flips the ranking: at 5% overage (cheap to hold,",
         f"  expensive to stock out) the baseline's over-ordering wins (ETS index",
         f"  {over05['ets']:.0f}, LightGBM {over05['lgb']:.0f}); at 30% overage ETS is",
@@ -314,20 +321,21 @@ def write_decision_memo(payload: dict) -> None:
         )
     lines += [
         "",
-        "- **Seasonal naive** is strongest when a SKU is smooth and seasonal; it has no",
-        "  learning and can miss trend changes.",
-        "- **ETS** smooths each SKU individually; it degrades on lumpy/erratic SKUs where",
-        "  the last few weeks carry little signal.",
-        "- **LightGBM** borrows strength across SKUs but is data-hungry; with only a",
-        "  few hundred training rows per horizon (a two-year weekly series) it can",
-        "  overfit and is the most fragile here.",
+        "- **Seasonal naive** over-orders badly here because 2011 demand fell below 2010;",
+        "  it still wins on a few individual SKUs (see `results/per_sku_metrics.csv`).",
+        "- **ETS** smooths each SKU individually and is the cost-effective choice at the base",
+        "  assumptions, but it misses sharp demand spikes and can lag trend changes.",
+        "- **LightGBM** ties ETS on WAPE (53.3% vs 53.6%) but is data-hungry: with only a",
+        "  few hundred training rows per horizon its 80% intervals cover just",
+        f"  {overall['lgb']['coverage']:.1%} and its cost index is higher",
+        f"  ({overall['lgb']['cost_index']:.1f} vs {overall[best]['cost_index']:.1f} for {LABELS[best]}).",
         "",
         "## Limitations (state plainly)",
         "",
         "- Units sold is a **demand proxy**; stockouts and cancellations are unobserved, so",
         "  true demand may exceed observed sales.",
         "- Only **two years** of history, and selection is limited to the **top 20 SKUs by",
-        "  2010 units**, so these are the *easiest* items to forecast.",
+        "  2010 units** — the results say nothing about the long tail of slower items.",
         "- The cost percentages are **assumptions**; swap in real margin/holding numbers",
         "  before using this for inventory decisions.",
         "",
@@ -349,21 +357,21 @@ def write_decision_memo(payload: dict) -> None:
 def write_walkthrough(md: dict) -> None:
     text = f"""# Walkthrough script (docs)
 
-A ~3-minute narrated tour of the lab, for screenshare or a short demo.
+A ~2-minute narrated tour of the lab (video: `docs/demo.mp4`), for screenshare or a short demo.
 
 1. **The question.** "Which products need stock next week, and does a better
    forecast lower overstock/stockout cost?" — {md['n_skus']} top SKUs, {md['horizon']}-week
    horizon, rolling-origin backtest on public UCI Online Retail II data.
 
-2. **One command.** `uv sync --python 3.11 && .venv/Scripts/python.exe -m src.run_all`
+2. **One command.** `uv sync --python 3.11 && uv run python -m src.run_all`
    regenerates everything from a fresh clone.
 
 3. **The chart that matters.** `docs/index.html` → "Total weekly units": actual
-   vs the three models' 1-week-ahead forecasts. Note how closely they track, and
-   where they diverge on peaks.
+   vs the three models' 1-week-ahead forecasts. The seasonal-naive baseline
+   over-orders sharply; ETS tracks the level better but misses the late spike.
 
-4. **The scoreboard.** WAPE chart (ETS/LightGBM vs naive) and the cost-index
-   chart (naive = 100).
+4. **The scoreboard.** WAPE chart (ETS and LightGBM tie near 53%, naive 115%)
+   and the cost-index chart (naive = 100, ETS 78.5, LightGBM 84.9).
 
 5. **Honesty.** Open `results/DECISION_MEMO.md` and `DATA_NOTES.md` — where each
    model loses, the demand-proxy caveat, and the illustrative cost assumptions.
@@ -446,6 +454,7 @@ def write_index_html(payload: dict, figures: dict[str, str]) -> None:
 <body>
 <div class="wrap">
   <h1>Forecasting Decision Lab</h1>
+  <p class="muted">By <a href="https://gilangsamudra.github.io/">Gilang Samudra Kuswana</a> · data scientist and data/AI architect</p>
   <p class="q">"Which products need stock next week — and does a better forecast
   actually lower overstock / stockout cost?"</p>
   <p class="lede">A reproducible weekly demand-forecasting backtest on the public
@@ -460,12 +469,20 @@ def write_index_html(payload: dict, figures: dict[str, str]) -> None:
 
   <h2>The finding in plain English</h2>
   <p>For these {md['n_skus']} best-selling products, simply ordering "the same as this
-  week last year" is already a strong baseline (WAPE {overall['naive']['wape']*100:.1f}%).
-  The damped-trend ETS improves accuracy to <strong>{overall['ets']['wape']*100:.1f}% WAPE</strong> and,
-  on the illustrative cost model, is the cheapest option (cost index
-  {overall['ets']['cost_index']:.1f} vs naive = 100). LightGBM reaches
-  {overall['lgb']['wape']*100:.1f}% WAPE but is data-hungry and less reliable here — honest
-  proof that the fanciest model is not always the best choice.</p>
+  week last year" is a poor baseline here: 2011 demand fell below 2010, so it over-orders
+  badly (WAPE {overall['naive']['wape']*100:.1f}%). The damped-trend ETS cuts error to
+  <strong>{overall['ets']['wape']*100:.1f}% WAPE</strong> and is the cheapest option under the
+  base cost assumptions (index {overall['ets']['cost_index']:.1f} vs naive = 100).
+  LightGBM ties on WAPE ({overall['lgb']['wape']*100:.1f}%) but its 80% intervals cover only
+  {overall['lgb']['coverage']*100:.0f}% and its cost index is {overall['lgb']['cost_index']:.1f} —
+  so ETS is the recommendation. At a low 5% holding cost the ranking flips and the naive
+  baseline wins, which is why the cost ratio matters more than the accuracy table alone.</p>
+
+  <h2>2-minute walkthrough</h2>
+  <video controls preload="metadata" poster="assets/demo-poster.png" width="100%" style="border:1px solid var(--line);border-radius:10px;background:#fffdf6">
+    <source src="demo.mp4" type="video/mp4">
+    <a href="demo.mp4">Download the 2-minute walkthrough (MP4)</a>.
+  </video>
 
   <h2>1 — Can we see the forecasts?</h2>
   <figure>
@@ -508,20 +525,23 @@ def write_index_html(payload: dict, figures: dict[str, str]) -> None:
   <h2>Limits</h2>
   <ul>
     <li>Units sold is a <strong>demand proxy</strong> — stockouts/cancellations are unobserved.</li>
-    <li>Only two years of history; top-20 selection means the easiest items.</li>
+    <li>Only two years of history and the top-20 highest-volume SKUs — the results say nothing about the long tail.</li>
     <li>Cost percentages are assumptions, not measured costs.</li>
   </ul>
 
   <h2>Reproduce</h2>
-  <pre>git clone &lt;this-repo&gt;
+  <pre>git clone https://github.com/gilangsamudra/forecasting-decision-lab.git
+cd forecasting-decision-lab
 uv sync --python 3.11
-.venv/Scripts/python.exe -m src.run_all</pre>
+uv run python -m src.run_all</pre>
 
-  <p class="muted">Source: <a href="{md['source']}">{md['source']}</a> ·
+  <p class="muted">Code: <a href="https://github.com/gilangsamudra/forecasting-decision-lab">github.com/gilangsamudra/forecasting-decision-lab</a> ·
+  Source: <a href="{md['source']}">{md['source']}</a> ·
   <a href="https://doi.org/{md['doi']}">DOI {md['doi']}</a> ·
   Licence: {md['licence']}</p>
 
-  <div class="foot">Forecasting Decision Lab — a reproducible portfolio proof.
+  <div class="foot">Forecasting Decision Lab — a public proof by
+  <a href="https://gilangsamudra.github.io/">Gilang Samudra Kuswana</a>.
   Numbers come from <code>results/metrics.json</code>, generated by the pipeline.</div>
 </div>
 </body>

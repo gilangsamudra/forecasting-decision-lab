@@ -19,9 +19,8 @@ data/processed/
 *.log
 _verify.log
 _build_report.md
-_claude_err.txt
-_claude_result.txt
 _BRIEF.md
+_*.txt
 .pytest_cache/
 .mypy_cache/
 .ipynb_checkpoints/

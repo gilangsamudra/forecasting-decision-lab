@@ -9,7 +9,7 @@ description = "Reproducible weekly SKU demand forecasting backtest on the UCI On
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
-authors = [{ name = "Forecasting Decision Lab" }]
+authors = [{ name = "Gilang Samudra Kuswana" }]
 dependencies = [
     "numpy>=1.26",
     "pandas>=2.1",
@@ -19,6 +19,10 @@ dependencies = [
     "matplotlib>=3.8",
     "openpyxl>=3.1",
 ]
+
+[project.urls]
+Homepage = "https://gilangsamudra.github.io/forecasting-decision-lab/"
+Repository = "https://github.com/gilangsamudra/forecasting-decision-lab"
 
 [dependency-groups]
 dev = [

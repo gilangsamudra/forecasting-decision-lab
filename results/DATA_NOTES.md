@@ -21,8 +21,7 @@ From the raw transactions we:
 4. drop **non-product stock codes** (postage, bank charges, manual adjustments, etc.)
    by keeping only genuine product codes matching `^\d{5}[A-Za-z]?$`.
 
-The exact row counts for each exclusion are printed by `src/prepare_data.py`
-and logged in `_verify.log`.
+The exact row counts for each exclusion are printed by `src/prepare_data.py`.
 
 ## Aggregation & selection
 

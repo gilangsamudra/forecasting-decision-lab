@@ -1,5 +1,7 @@
 # Forecasting Decision Lab
 
+*By [Gilang Samudra Kuswana](https://gilangsamudra.github.io/) — data scientist and data/AI architect.*
+
 **Which products need stock next week — and does a better forecast actually lower
 overstock / stockout cost?**
 
@@ -46,9 +48,10 @@ Two sheets of transactions for a UK-based online gift-ware retailer,
 Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-git clone <this-repo>        # then cd into it
-uv sync --python 3.11        # create .venv + install pinned deps
-.venv/Scripts/python.exe -m src.run_all   # download, prepare, backtest, figures, docs, tests
+git clone https://github.com/gilangsamudra/forecasting-decision-lab.git
+cd forecasting-decision-lab
+uv sync --python 3.11          # create .venv + install locked deps
+uv run python -m src.run_all  # download, prepare, backtest, figures, docs, tests
 ```
 
 One command regenerates `results/` (metrics, predictions, figures) and `docs/`.
@@ -101,7 +104,11 @@ fresh clone with a single command, with honest reporting — including where the
 fancier models lose. It demonstrates data cleaning, time-series feature
 engineering, backtesting discipline, and clear decision communication.
 
+## Author
+
+Built by [Gilang Samudra Kuswana](https://gilangsamudra.github.io/). More case studies: https://gilangsamudra.github.io/.
+
 ## Links
 
 * [Decision memo](results/DECISION_MEMO.md) · [Data notes](results/DATA_NOTES.md)
-* [Interactive-style lab page](docs/index.html) · [Walkthrough script](docs/walkthrough.md)
+* [Live lab page](https://gilangsamudra.github.io/forecasting-decision-lab/) · [Walkthrough script](docs/walkthrough.md) · [2-minute video](https://gilangsamudra.github.io/forecasting-decision-lab/demo.mp4)

@@ -1,4 +1,4 @@
-"""Generate README, decision memo, data notes, docs/index.html and walkthrough.
+"""Generate README, decision memo, data notes, docs/index.html and docs/article.html.
 
 Every number is pulled from the executed pipeline payload (``metrics.json``), so
 the prose and the numbers can never drift apart.
@@ -166,7 +166,7 @@ Built by [Gilang Samudra Kuswana](https://portfolio.gilangsamudra.workers.dev/).
 ## Links
 
 * [Decision memo](results/DECISION_MEMO.md) · [Data notes](results/DATA_NOTES.md)
-* [Live lab page](https://gilangsamudra.github.io/forecasting-decision-lab/) · [Walkthrough script](docs/walkthrough.md) · [2-minute video](https://gilangsamudra.github.io/forecasting-decision-lab/demo.mp4)
+* [Live lab page](https://gilangsamudra.github.io/forecasting-decision-lab/) · [Read the article](https://gilangsamudra.github.io/forecasting-decision-lab/article.html)
 """
     (config.REPO_ROOT / "README.md").write_text(text, encoding="utf-8")
     print("[docs] wrote README.md")
@@ -352,35 +352,156 @@ def write_decision_memo(payload: dict) -> None:
 
 
 # --------------------------------------------------------------------------- #
-# docs/walkthrough.md
+# docs/article.html
 # --------------------------------------------------------------------------- #
-def write_walkthrough(md: dict) -> None:
-    text = f"""# Walkthrough script (docs)
+def _sens_index(payload: dict, overage: float, model: str) -> float:
+    for row in payload["cost_sensitivity"]:
+        if abs(float(row["overage_rate"]) - overage) < 1e-9 and row["model"] == model:
+            return float(row["cost_index_vs_naive"])
+    return float("nan")
 
-A ~2-minute narrated tour of the lab (video: `docs/demo.mp4`), for screenshare or a short demo.
 
-1. **The question.** "Which products need stock next week, and does a better
-   forecast lower overstock/stockout cost?" — {md['n_skus']} top SKUs, {md['horizon']}-week
-   horizon, rolling-origin backtest on public UCI Online Retail II data.
+def write_article_html(payload: dict) -> None:
+    overall = payload["overall"]
+    md = payload["metadata"]
+    best = _cheapest(overall)
 
-2. **One command.** `uv sync --python 3.11 && uv run python -m src.run_all`
-   regenerates everything from a fresh clone.
+    rows = []
+    for m in MODELS:
+        rows.append(
+            "<tr>"
+            f"<td>{LABELS[m]}</td>"
+            f"<td>{overall[m]['wape']*100:.1f}%</td>"
+            f"<td>{overall[m]['bias']:+.1f}</td>"
+            f"<td>{overall[m]['coverage']*100:.1f}%</td>"
+            f"<td>{overall[m]['cost_index']:.1f}</td>"
+            "</tr>"
+        )
+    table_rows = "\n".join(rows)
 
-3. **The chart that matters.** `docs/index.html` → "Total weekly units": actual
-   vs the three models' 1-week-ahead forecasts. The seasonal-naive baseline
-   over-orders sharply; ETS tracks the level better but misses the late spike.
+    over05 = {m: _sens_index(payload, 0.05, m) for m in MODELS}
+    over30 = {m: _sens_index(payload, 0.30, m) for m in MODELS}
 
-4. **The scoreboard.** WAPE chart (ETS and LightGBM tie near 53%, naive 115%)
-   and the cost-index chart (naive = 100, ETS 78.5, LightGBM 84.9).
-
-5. **Honesty.** Open `results/DECISION_MEMO.md` and `DATA_NOTES.md` — where each
-   model loses, the demand-proxy caveat, and the illustrative cost assumptions.
-
-6. **Close.** What this proves: a clean, leakage-free, reproducible forecasting
-   pipeline with honest reporting — not a marketing dashboard.
+    style = """
+  :root { --paper:#f6f1e6; --ink:#2b2b2b; --green:#3a5a40; --olive:#4f772d;
+           --tan:#bc9b6a; --brown:#7a4a2b; --line:#e3dac4; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink);
+         font:17px/1.6 Georgia, 'Times New Roman', serif; }
+  .wrap { max-width:860px; margin:0 auto; padding:48px 24px 72px; }
+  h1 { font-size:2.25rem; line-height:1.15; margin:.2rem 0 .35rem; color:var(--green); }
+  h2 { color:var(--green); margin-top:2.2rem; border-bottom:1px solid var(--line);
+       padding-bottom:.3rem; }
+  .lede { font-size:1.12rem; color:#4a4436; }
+  .meta { font-size:.9rem; color:#7a715c; margin-bottom:1.4rem; }
+  .back { font-size:.9rem; margin:0 0 1rem; }
+  a { color:var(--olive); }
+  figure { margin:1.8rem 0; text-align:center; }
+  figure img { max-width:100%; border:1px solid var(--line); border-radius:8px;
+               background:#fffdf6; }
+  figcaption { font-size:.85rem; color:#7a715c; margin-top:.5rem; }
+  .table-wrap { overflow-x:auto; margin:1.4rem 0; }
+  table { width:100%; border-collapse:collapse; font-size:.92rem; background:#fffdf6; }
+  th, td { border-bottom:1px solid var(--line); padding:.55rem .7rem; text-align:right; }
+  th:first-child, td:first-child { text-align:left; }
+  th { color:var(--green); font-size:.78rem; text-transform:uppercase; letter-spacing:.04em; }
+  .callout { background:#fffdf6; border:1px solid var(--line); border-radius:10px;
+             padding:16px 18px; margin:1.5rem 0; }
+  .callout p { margin:0; }
+  ul, ol { padding-left:1.3rem; }
+  code, pre { font-family:'Consolas','Menlo',monospace; font-size:.85em; }
+  pre { background:#efe8d6; padding:14px; border-radius:8px; overflow-x:auto; }
+  .foot { margin-top:3rem; padding-top:1rem; border-top:1px solid var(--line);
+          font-size:.85rem; color:#7a715c; }
 """
-    (config.DOCS_DIR / "walkthrough.md").write_text(text, encoding="utf-8")
-    print("[docs] wrote docs/walkthrough.md")
+    html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The cheaper forecast is not the most accurate one — Forecasting Decision Lab</title>
+<style>{style}</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="back"><a href="index.html">← Forecasting Decision Lab</a></p>
+  <h1>The cheaper forecast is not the most accurate one</h1>
+  <p class="meta">A reproducible weekly-demand backtest by <a href="https://portfolio.gilangsamudra.workers.dev/">Gilang Samudra Kuswana</a> · {md['dataset']}</p>
+  <p class="lede">LightGBM has the lowest error in this backtest. ETS still gets the recommendation. The reason is that a planner pays for forecast errors in inventory cost, not in WAPE points — and the uncertainty intervals are part of that bill.</p>
+
+  <h2>The decision on the planner's desk</h2>
+  <p>Every week, a planner for an online gift-ware retailer has to commit stock for the next four weeks across {md['n_skus']} high-volume products. A forecast is only useful if it improves that commitment. The lab asks a narrow question: does a statistical model or a machine-learning model beat the default of ordering "the same as this week last year"?</p>
+  <p>The test compares three models on exactly the same data and the same evaluation points: a seasonal-naive baseline (lag 52), a damped-trend ETS, and a global LightGBM. Nothing is tuned per SKU. The point is not to crown a model; it is to see whether the extra complexity buys a decision that is actually cheaper.</p>
+  <figure>
+    <img src="assets/total.png" alt="Total weekly units: actual vs one-week-ahead forecasts">
+    <figcaption>Total weekly units across the top-{md['n_skus']} SKUs, actual vs 1-week-ahead forecasts. The baseline sits above actual demand for much of the window.</figcaption>
+  </figure>
+
+  <h2>The test is built to be hard to fool</h2>
+  <p>The data is the public UCI <em>Online Retail II</em> dataset (DOI <a href="https://doi.org/{md['doi']}">{md['doi']}</a>): two years of transactions, December 2009 to December 2011, from a UK-based online gift-ware retailer. The pipeline drops cancellations, non-positive quantities and prices, and non-product stock codes, then aggregates the rest to Monday-start weeks.</p>
+  <p>The top {md['n_skus']} SKUs are selected by units sold in 2010 only; 2011 outcomes never influence selection. The backtest uses {md['n_origins']} rolling weekly origins from {md['origins'][0]} to {md['origins'][-1]}, each with a {md['horizon']}-week horizon. That produces {md['n_skus'] * md['n_origins'] * md['horizon']} forecasts — {md['n_skus']} SKUs × {md['n_origins']} origins × {md['horizon']} horizons.</p>
+  <p>Every model sees only data up to its forecast origin. There is no random split and no future leakage. That is the difference between a backtest that can support a forecast and a fit that only looks good in hindsight.</p>
+
+  <h2>What the error table says</h2>
+  <div class="table-wrap">
+  <table>
+  <thead><tr><th>Model</th><th>WAPE</th><th>Bias (units)</th><th>80% coverage</th><th>Cost index</th></tr></thead>
+  <tbody>
+{table_rows}
+  </tbody>
+  </table>
+  </div>
+  <p>The seasonal-naive baseline is not a straw man — it is the rule many planners can run in a spreadsheet. Here it over-orders badly. Its WAPE is {overall['naive']['wape']*100:.1f}% and its bias is {overall['naive']['bias']:+.1f} units per SKU-week. WAPE can exceed 100%: it is total absolute error divided by total actual units, not a score bounded at 100. When a model consistently forecasts above demand, the numerator can be larger than the denominator.</p>
+  <p>The reason is visible in the data story: the lag-52 rule copies the same week from 2010 into 2011, and 2011 demand was lower. ETS and LightGBM both cut WAPE to roughly {overall['ets']['wape']*100:.0f}%, but they do it differently. ETS smooths each SKU's level and trend with a damped additive trend; LightGBM fits a global direct-horizon model with lags, rolling statistics, calendar terms, and SKU features.</p>
+  <figure>
+    <img src="assets/wape.png" alt="WAPE by model and horizon">
+    <figcaption>WAPE by model and horizon. ETS and LightGBM are close on point error; the naive baseline is not.</figcaption>
+  </figure>
+
+  <h2>Why ETS wins on cost anyway</h2>
+  <p>WAPE treats every unit the same. Inventory cost does not. The lab's cost model charges {md['underage_rate']:.0%} of each SKU's median 2010 unit price for a unit short (lost margin) and {md['overage_rate']:.0%} for a unit left over (holding or markdown). Those percentages are illustrative, not client data, but the arithmetic is transparent: cost = Σ max(forecast−actual, 0) × overage + max(actual−forecast, 0) × underage.</p>
+  <p>Under those assumptions, ETS has the lowest cost index: {overall['ets']['cost_index']:.1f} against seasonal naive = 100. LightGBM is at {overall['lgb']['cost_index']:.1f}. LightGBM's average bias is {overall['lgb']['bias']:+.1f} units per SKU-week versus {overall['ets']['bias']:+.1f} for ETS; it is the more under-forecasting model here, and underage is the expensive error.</p>
+  <figure>
+    <img src="assets/cost.png" alt="Illustrative cost index vs seasonal naive">
+    <figcaption>Illustrative cost index versus seasonal naive (=100). Lower is cheaper.</figcaption>
+  </figure>
+
+  <h2>The intervals expose the data hunger</h2>
+  <p>An 80% interval is a promise: about four out of five actuals should fall inside it. LightGBM's intervals cover only {overall['lgb']['coverage']*100:.1f}% of actuals — well below the 80% target. With only a few hundred training rows per horizon, its quantile models are too narrow. ETS covers {overall['ets']['coverage']*100:.1f}%, slightly conservative; the naive baseline covers {overall['naive']['coverage']*100:.1f}%.</p>
+  <figure>
+    <img src="assets/coverage.png" alt="80% interval coverage by model and horizon">
+    <figcaption>80% interval coverage by model and horizon (target 0.80).</figcaption>
+  </figure>
+  <p>That is why point accuracy alone would pick the wrong model. LightGBM wins the WAPE column by a hair ({overall['lgb']['wape']*100:.1f}% vs {overall['ets']['wape']*100:.1f}%), but a planner who trusts its 80% intervals would be surprised more often than advertised. ETS wins the joint test of cost and honest uncertainty.</p>
+
+  <h2>The ranking flips when the cost ratio changes</h2>
+  <p>The ETS recommendation is conditional, not universal. If holding stock is cheap and a stockout is expensive — an overage rate of 5% in this model — the baseline's over-ordering becomes attractive: ETS's cost index is {_f(over05['ets'], 0)} and LightGBM's is {_f(over05['lgb'], 0)} against naive = 100. At a 30% overage rate, ETS is cheapest at {_f(over30['ets'], 0)} and LightGBM is {_f(over30['lgb'], 0)}.</p>
+  <figure>
+    <img src="assets/cost_sensitivity.png" alt="Cost index vs overage rate">
+    <figcaption>Cost index versus overage rate, with underage fixed at {md['underage_rate']:.0%} of unit price. The ranking is sensitive to the cost ratio.</figcaption>
+  </figure>
+  <p>The lesson is not "ETS always wins." It is that a forecast evaluation without the client's margin and holding cost is incomplete. The right model depends on which mistake costs more.</p>
+
+  <h2>What I would deploy — and what I would not claim</h2>
+  <div class="callout"><p><strong>Recommendation:</strong> deploy {LABELS[best]} as the primary weekly forecast, keep the seasonal naive as a fallback and sanity check, and treat LightGBM as a candidate to revisit when more history or stronger features make its intervals honest.</p></div>
+  <p>This lab does not prove that ETS is universally better, or that the cost numbers are real. Units sold is a demand proxy: stockouts and cancellations are unobserved. The data covers only two years and the top {md['n_skus']} highest-volume SKUs, so it says nothing about the long tail. The cost percentages are assumptions, not measured costs. Weekly aggregation hides within-week seasonality, promotions, and price changes.</p>
+  <p>For a real deployment I would replace the illustrative margins with the client's actual gross margin and holding/markdown rates, forecast at the SKU × warehouse level, add promotions and holiday effects, backtest on more origins, and monitor drift after launch.</p>
+
+  <h2>What this proves</h2>
+  <p>A clean, leakage-free, reproducible forecasting pipeline — one command from a fresh clone — with a decision memo that states where each model loses. The deliverable is not a leaderboard; it is a recommended model, the conditions under which that recommendation flips, and the evidence behind both.</p>
+  <p>Short version: <a href="https://github.com/gilangsamudra/forecasting-decision-lab/blob/main/results/DECISION_MEMO.md">decision memo</a> · <a href="https://github.com/gilangsamudra/forecasting-decision-lab/blob/main/results/DATA_NOTES.md">data notes</a> · <a href="https://github.com/gilangsamudra/forecasting-decision-lab">code and tests on GitHub</a>.</p>
+  <pre>git clone https://github.com/gilangsamudra/forecasting-decision-lab.git
+cd forecasting-decision-lab
+uv sync --python 3.11
+uv run python -m src.run_all</pre>
+
+  <div class="foot">Forecasting Decision Lab — a public proof by <a href="https://portfolio.gilangsamudra.workers.dev/">Gilang Samudra Kuswana</a>. Numbers come from <code>results/metrics.json</code>, generated by the pipeline.</div>
+</div>
+</body>
+</html>
+"""
+    (config.DOCS_DIR / "article.html").write_text(html, encoding="utf-8")
+    print("[docs] wrote docs/article.html")
 
 
 # --------------------------------------------------------------------------- #
@@ -478,11 +599,11 @@ def write_index_html(payload: dict, figures: dict[str, str]) -> None:
   so ETS is the recommendation. At a low 5% holding cost the ranking flips and the naive
   baseline wins, which is why the cost ratio matters more than the accuracy table alone.</p>
 
-  <h2>2-minute walkthrough</h2>
-  <video controls preload="metadata" poster="assets/demo-poster.png" width="100%" style="border:1px solid var(--line);border-radius:10px;background:#fffdf6">
-    <source src="demo.mp4" type="video/mp4">
-    <a href="demo.mp4">Download the 2-minute walkthrough (MP4)</a>.
-  </video>
+  <h2>Read the full analysis</h2>
+  <p>This page is the evidence. The article explains the backtest design, why the
+  seasonal-naive baseline over-orders, why LightGBM's intervals are too narrow,
+  and where the cost ranking flips.</p>
+  <p><a href="article.html"><strong>Read the article →</strong></a></p>
 
   <h2>1 — Can we see the forecasts?</h2>
   <figure>
@@ -565,6 +686,6 @@ def build_all(preds: pd.DataFrame, meta: pd.DataFrame, payload: dict, figures: d
     write_readme(payload, figures)
     write_data_notes(payload["metadata"])
     write_decision_memo(payload)
-    write_walkthrough(payload["metadata"])
+    write_article_html(payload)
     write_index_html(payload, figures)
     copy_assets(figures)

@@ -111,4 +111,4 @@ Built by [Gilang Samudra Kuswana](https://portfolio.gilangsamudra.workers.dev/).
 ## Links
 
 * [Decision memo](results/DECISION_MEMO.md) · [Data notes](results/DATA_NOTES.md)
-* [Live lab page](https://gilangsamudra.github.io/forecasting-decision-lab/) · [Walkthrough script](docs/walkthrough.md) · [2-minute video](https://gilangsamudra.github.io/forecasting-decision-lab/demo.mp4)
+* [Live lab page](https://gilangsamudra.github.io/forecasting-decision-lab/) · [Read the article](https://gilangsamudra.github.io/forecasting-decision-lab/article.html)

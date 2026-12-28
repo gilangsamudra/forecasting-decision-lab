@@ -395,10 +395,10 @@ def write_article_html(payload: dict) -> None:
   .lede { font-size:1.12rem; color:#4a4436; }
   .meta { font-size:.9rem; color:#7a715c; margin-bottom:1.4rem; }
   .back { font-size:.9rem; margin:0 0 1rem; }
-  a { color:var(--olive); }
+  a { color:var(--olive); overflow-wrap:anywhere; }
   figure { margin:1.8rem 0; text-align:center; }
-  figure img { max-width:100%; border:1px solid var(--line); border-radius:8px;
-               background:#fffdf6; }
+  figure img { display:block; width:100%; max-width:720px; height:auto; margin:0 auto;
+               border:1px solid var(--line); border-radius:8px; background:#fffdf6; }
   figcaption { font-size:.85rem; color:#7a715c; margin-top:.5rem; }
   .table-wrap { overflow-x:auto; margin:1.4rem 0; }
   table { width:100%; border-collapse:collapse; font-size:.92rem; background:#fffdf6; }
@@ -560,11 +560,11 @@ def write_index_html(payload: dict, figures: dict[str, str]) -> None:
   .metric span {{ color:#7a715c; }}
   .metric b {{ color:var(--ink); }}
   figure {{ margin:1.6rem 0; text-align:center; }}
-  figure img {{ max-width:100%; border:1px solid var(--line); border-radius:8px;
-                background:#fffdf6; }}
+  figure img {{ display:block; width:100%; max-width:720px; height:auto; margin:0 auto;
+                border:1px solid var(--line); border-radius:8px; background:#fffdf6; }}
   figcaption {{ font-size:.85rem; color:#7a715c; margin-top:.5rem; }}
   ul, ol {{ padding-left:1.3rem; }}
-  a {{ color:var(--olive); }}
+  a {{ color:var(--olive); overflow-wrap:anywhere; }}
   .foot {{ margin-top:3rem; padding-top:1rem; border-top:1px solid var(--line);
            font-size:.85rem; color:#7a715c; }}
   code, pre {{ font-family:'Consolas','Menlo',monospace; font-size:.85em; }}
